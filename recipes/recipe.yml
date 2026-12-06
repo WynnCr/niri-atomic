@@ -1,14 +1,11 @@
----
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
 # image will be published to ghcr.io/<user>/<name>
 name: niri-atomic
 # description will be included in the image's metadata
 description: My custom Fedora Atomic image with Niri
-
 # the base image to build on top of (FROM) and the version tag to use
 base-image: ghcr.io/ublue-os/base-main
 image-version: latest # You can pin to a specific version of Fedora as well
-
 # module configuration, executed in order
 # you can include multiple instances of the same module
 modules:
@@ -16,22 +13,68 @@ modules:
     files:
       - source: system
         destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
-
+      - source: systemd
+        destination: /usr/lib/systemd
   - type: dnf
     repos:
       copr:
         - atim/starship
+        - duxlabs/dux-repo
+        - duxlabs/dms
+        - quadratech188/vicinae
+        - scottames/ghostty
     install:
       packages:
         - micro
         - starship
+        - niri
+        - sddm
+        - sddm-x11
+        # Desktop shell
+        - dms
+        # File managers
+        - nautilus
+        - yazi
+        - file-roller-nautilus
+        # Authorization
+        - polkit
+        # Storage and removable devices
+        - udisks2
+        - gvfs
+        - gvfs-mtp
+        # Audio
+        - pipewire
+        - pipewire-alsa
+        - pipewire-pulseaudio
+        - wireplumber
+        # Networking and Bluetooth
+        - NetworkManager
+        - bluez
+        # Power management
+        - upower
+        - tuned-ppd
+        - brightnessctl
+        # XDG Desktop Portals
+        - xdg-desktop-portal
+        - xdg-desktop-portal-gtk
+        - xdg-desktop-portal-gnome
+        # Secret storage
+        - gnome-keyring
+        # preferred stuff
+        - ghostty
+        - vicinae
     remove:
       packages:
         # example: removing firefox (in favor of the flatpak)
         # "firefox" is the main package, "firefox-langpacks" is a dependency
         - firefox
         - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
-
+  - type: systemd
+    system:
+      enabled:
+        - sddm.service
+        - NetworkManager.service
+        - bluetooth.service
   - type: default-flatpaks
     configurations:
       - notify: true # Send notification after install/uninstall is finished (true/false)
@@ -41,5 +84,4 @@ modules:
           - org.mozilla.firefox
           - org.gnome.Loupe
       - scope: user # Also add Flathub user repo, but no user packages
-
   - type: signing # this sets up the proper policy & signing files for signed images to work fully
