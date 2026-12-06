@@ -34,7 +34,6 @@ modules:
         - dms
         # File managers
         - nautilus
-        - yazi
         - file-roller-nautilus
         # Authorization
         - polkit
